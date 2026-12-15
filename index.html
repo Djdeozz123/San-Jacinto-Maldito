@@ -2,45 +2,73 @@
 <html lang="es-MX">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1026">
-<meta name="description" content="San Jacinto Maldito — aventura gráfica de misterio en un pueblo mexicano. Capítulo 1 jugable.">
+<meta name="description" content="San Jacinto Maldito — RPG 2D de misterio en un pueblo mexicano. Capítulo 1: La voz que falta.">
 <title>San Jacinto Maldito — Capítulo 1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><span class="moon">☾</span><div><strong>San Jacinto Maldito</strong><small>Capítulo 1 · La voz que falta</small></div></div>
-  <div class="tools">
-    <label class="quality">Calidad
-      <select id="quality" aria-label="Calidad gráfica">
-        <option value="auto">Automática</option><option value="low">Baja</option>
-        <option value="med">Media</option><option value="high">Alta</option>
-      </select>
-    </label>
-    <button id="soundBtn" type="button" aria-pressed="false">🔇 Sonido</button>
-    <button id="hintBtn" type="button">💡 Pista</button>
-    <button id="restartBtn" type="button">↺ Reiniciar</button>
-  </div>
-</header>
+<main id="wrap">
+  <section id="screen" aria-label="San Jacinto Maldito, capítulo 1">
+    <canvas id="game" width="480" height="270"></canvas>
 
-<div class="objective"><span>Objetivo</span><p id="objectiveText">Habla con Tomás, el reportero.</p></div>
-
-<main class="game" id="game">
-  <section class="stage" id="stage" aria-label="Escenario del juego">
-    <div id="sceneArt"></div>
-    <div id="fog"></div>
-    <div id="rain"></div>
-    <div id="darkness" hidden></div>
-    <div id="hotspots"></div>
-    <div id="actor"></div>
-    <div id="sceneName"></div>
-    <div id="dialog" hidden>
-      <div id="dialogName"></div><p id="dialogText"></p><span class="next">Toca para continuar ▸</span>
+    <div id="hud">
+      <div id="brand"><strong>San Jacinto Maldito</strong><small>Capítulo 1 · La voz que falta</small></div>
+      <div id="objective"><span>Objetivo</span><p id="objectiveText">Habla con Tomás, el reportero.</p></div>
+      <button id="menuBtn" type="button" aria-label="Abrir menú">☰ Menú</button>
     </div>
-    <div id="ending" hidden>
+    <div id="mapToast" hidden></div>
+    <div id="rotateTip" hidden>📱 Gira tu teléfono para jugar en horizontal. <button id="rotateClose" type="button">Seguir así</button></div>
+
+    <div id="dialog" hidden>
+      <div id="dialogName">Valeria</div>
+      <p id="dialogText"></p>
+      <span id="dialogNext">A ▸</span>
+    </div>
+
+    <nav id="dpad" aria-label="Cruceta">
+      <button id="btnUp" type="button" aria-label="Arriba">▲</button>
+      <button id="btnLeft" type="button" aria-label="Izquierda">◀</button>
+      <button id="btnRight" type="button" aria-label="Derecha">▶</button>
+      <button id="btnDown" type="button" aria-label="Abajo">▼</button>
+    </nav>
+    <div id="abButtons">
+      <button id="btnB" type="button" aria-label="Botón B, cancelar">B</button>
+      <button id="btnA" type="button" aria-label="Botón A, interactuar">A</button>
+    </div>
+
+    <section id="menu" hidden aria-label="Menú del juego">
+      <div class="menuCard">
+        <header><h2>Mochila y menú</h2><button id="menuClose" type="button">✕</button></header>
+        <p class="menuObjective"><b>Objetivo:</b> <span id="menuObjectiveText"></span></p>
+        <h3>Objetos</h3>
+        <div id="inventory"></div>
+        <p id="itemInfo">Toca un objeto para verlo. Para combinar, toca uno y luego otro (ej. pilas + linterna).</p>
+        <div class="menuRow">
+          <button id="useItemBtn" type="button">Usar objeto</button>
+          <button id="hintBtn" type="button">💡 Pista</button>
+        </div>
+        <div class="menuRow">
+          <label>Calidad
+            <select id="quality" aria-label="Calidad gráfica">
+              <option value="auto">Automática</option><option value="low">Baja</option>
+              <option value="med">Media</option><option value="high">Alta</option>
+            </select>
+          </label>
+          <button id="soundBtn" type="button" aria-pressed="false">🔇 Sonido</button>
+        </div>
+        <div class="menuRow">
+          <button id="saveBtn" type="button">💾 Guardar</button>
+          <button id="newBtn" type="button">↺ Nueva partida</button>
+        </div>
+        <p class="controlsHelp">Cruceta o flechas/WASD para caminar · <b>A</b> o E/Espacio para hablar e interactuar · <b>B</b> o Esc para cerrar.</p>
+      </div>
+    </section>
+
+    <section id="ending" hidden>
       <div class="endingCard">
         <p class="kicker">Fin del capítulo 1</p>
         <h1>La voz que falta</h1>
@@ -49,23 +77,7 @@
         <p class="soon">Continuará en el Capítulo 2.</p>
         <button id="againBtn" type="button">Jugar otra vez</button>
       </div>
-    </div>
-  </section>
-
-  <section class="controls">
-    <div id="sentence" aria-live="polite">Mirar</div>
-    <nav class="verbs" id="verbs" aria-label="Verbos">
-      <button data-verb="mirar" class="active">👁 Mirar</button>
-      <button data-verb="hablar">💬 Hablar</button>
-      <button data-verb="usar">✋ Usar</button>
-      <button data-verb="coger">🎒 Coger</button>
-      <button data-verb="ir">🚶 Ir</button>
-    </nav>
-    <div class="inventoryWrap">
-      <span class="invLabel">Inventario</span>
-      <div id="inventory"></div>
-    </div>
-    <p class="help">Toca un verbo y luego algo del escenario. Para combinar: <b>Usar</b> → un objeto → otro objeto o personaje.</p>
+    </section>
   </section>
 </main>
 <script src="js/story.js"></script>

@@ -1,5 +1,5 @@
 /* Service worker: cachea el juego para jugar sin conexión (PWA). */
-var CACHE = 'san-jacinto-v1';
+var CACHE = 'san-jacinto-rpg-v2';
 var ASSETS = ['./', 'index.html', 'css/style.css', 'js/story.js', 'js/engine.js',
   'manifest.webmanifest', 'icons/icon.svg'];
 self.addEventListener('install', function (e) {

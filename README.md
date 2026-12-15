@@ -1,9 +1,11 @@
 # San Jacinto Maldito ☾
 
-Aventura gráfica *point-and-click* original, de misterio, ambientada en un pueblo
+RPG 2D cenital **horizontal**, original, de misterio, ambientado en un pueblo
 mexicano donde el locutor de la radio desapareció en plena transmisión.
-Inspirada en el género clásico de aventuras gráficas; historia, personajes,
-arte y textos son originales.
+Camina por la plaza de noche, entra a la tiendita, el hotel y la cabina de
+radio, habla con los vecinos y resuelve el caso. Historia, personajes, arte
+pixel-art y textos son originales (generados por código, sin imágenes
+externas ni assets de otros juegos).
 
 **Capítulo 1 — “La voz que falta”**: jugable de principio a fin (15–30 min).
 Eres **Valeria Ríos**, detective. Con ayuda de Tomás (reportero), Doña Carmen
@@ -11,13 +13,19 @@ Eres **Valeria Ríos**, detective. Con ayuda de Tomás (reportero), Doña Carmen
 
 ## Cómo jugar
 
-- Toca un **verbo** (Mirar / Hablar / Usar / Coger / Ir) y luego algo del escenario.
-- Para **combinar objetos**: toca *Usar*, luego un objeto del inventario y luego
-  otro objeto o un personaje (ej. *Usar pilas con linterna*).
-- La frase en pantalla te dice qué acción estás armando.
-- Botón **💡 Pista**: pistas progresivas, primero una orientación y luego la solución.
+Juega con el teléfono **acostado (horizontal)**.
+
+- **Cruceta** (izquierda) o flechas/WASD: caminar en 4 direcciones.
+- **Botón A** (derecha) o E/Espacio/Enter: hablar e interactuar. Cuando
+  estés cerca de alguien o algo importante aparece un símbolo **A**.
+- **Botón B** o Esc/X: cerrar menús.
+- **☰ Menú**: mochila (ver/usar/combinar objetos, ej. pilas + linterna),
+  objetivo, pista progresiva, calidad, sonido, guardar y nueva partida.
+- También puedes tocar directamente a un personaje u objeto cercano.
+- Los lugares se reconocen por los **letreros pintados en cada fachada**
+  (Abarrotes Carmen, Hotel Jacinto, Radio San Jacinto 98.1), sin etiquetas
+  flotantes sobre el mapa.
 - La partida se **guarda sola** en el navegador (`localStorage`).
-- **Calidad** Automática/Baja/Media/Alta y sonido opcional (WebAudio, sin archivos).
 
 ## Correrlo localmente
 
@@ -37,7 +45,7 @@ que se regenera desde el proyecto, para no mantener dos versiones a mano:
 python3 tools/build-preview.py
 ```
 
-## Subirlo a GitHub y activar GitHub Pages
+## GitHub y GitHub Pages
 
 Repositorio: https://github.com/Djdeozz123/San-Jacinto-Maldito
 
@@ -51,8 +59,8 @@ La URL quedará como
 
 1. Abre la URL de GitHub Pages en **Chrome** en tu Android.
 2. Menú **⋮ → Instalar aplicación** (o “Agregar a pantalla de inicio”).
-3. Queda con ícono propio, pantalla completa y **funciona sin conexión**
-   (service worker `sw.js` cachea el juego).
+3. Queda con ícono propio, pantalla completa **en horizontal** y
+   **funciona sin conexión** (service worker `sw.js` cachea el juego).
 
 ## Siguiente paso: APK con Capacitor
 
@@ -67,21 +75,25 @@ npx cap open android   # compila el APK/AAB desde Android Studio
 
 ## Optimización gama baja / media / alta
 
-- Cero librerías, cero frameworks, cero peticiones de red: arte SVG y sonido
-  WebAudio generados por código.
+- Cero librerías, cero frameworks, cero peticiones de red: un solo canvas,
+  pixel-art y sonido WebAudio generados por código.
+- Atlas de tiles y capa estática por mapa pregenerados una vez; por frame
+  solo se dibuja la porción visible y las entidades.
 - Calidad automática según núcleos de CPU y memoria (`hardwareConcurrency`,
-  `deviceMemory`), con ajuste por FPS si el equipo sufre.
-- **Baja**: menos niebla, sin lluvia, sombras ligeras. **Alta**: lluvia, niebla
-  y efectos completos. Respeta `prefers-reduced-motion`.
+  `deviceMemory`), con ajuste por FPS si el equipo sufre. Resolución interna
+  limitada por calidad (baja 1×, media 1.5×, alta 2×) y timestep fijo.
+- **Baja**: 30 fps, sin lluvia, menos niebla. **Media**: lluvia ligera.
+  **Alta**: lluvia, niebla, viñeta y efectos completos.
+  Respeta `prefers-reduced-motion`.
 
 ## Estructura
 
 ```
-index.html                  interfaz del juego
-css/style.css               estilos y diseño responsive
-js/story.js                 datos: escenarios, arte SVG, objetos, hotspots
-js/engine.js                motor: verbos, diálogos, inventario, guardado, calidad
-manifest.webmanifest        PWA instalable
+index.html                  pantalla horizontal, cruceta, botones A/B, menú
+css/style.css               diseño responsive y controles táctiles
+js/story.js                 datos: mapas por tiles, objetos, objetivos, pistas
+js/engine.js                motor RPG: movimiento, colisiones, diálogos, arte
+manifest.webmanifest        PWA instalable (horizontal)
 sw.js                       offline
 icons/icon.svg              ícono
 docs/GDD.md                 documento de diseño del juego
