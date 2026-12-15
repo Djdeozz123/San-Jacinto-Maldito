@@ -1,0 +1,15 @@
+{
+  "name": "San Jacinto Maldito",
+  "short_name": "San Jacinto",
+  "description": "Aventura gráfica de misterio en un pueblo mexicano. Capítulo 1: La voz que falta.",
+  "lang": "es-MX",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b1d",
+  "theme_color": "#0b1026",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

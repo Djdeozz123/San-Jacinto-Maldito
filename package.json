@@ -1,0 +1,11 @@
+{
+  "name": "san-jacinto-maldito",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aventura gráfica point-and-click original: misterio en un pueblo mexicano. Capítulo 1 jugable.",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "build:preview": "python3 tools/build-preview.py",
+    "check": "node --check js/story.js && node --check js/engine.js && node --check sw.js"
+  }
+}
