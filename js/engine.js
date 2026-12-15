@@ -11,6 +11,7 @@
   var canvas = $('game'), ctx = canvas.getContext('2d');
   var dialogEl = $('dialog'), dialogName = $('dialogName'), dialogText = $('dialogText');
   var objectiveEl = $('objectiveText'), menuEl = $('menu'), invEl = $('inventory');
+  var screenEl = $('screen');
   var itemInfoEl = $('itemInfo'), mapToast = $('mapToast'), endingEl = $('ending');
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -769,6 +770,76 @@
   for (i = 0; i < 90; i++) rain.push({ x: (i * 53) % VIEW_W, y: (i * 97) % VIEW_H, s: 260 + (i % 5) * 40 });
   for (i = 0; i < 10; i++) fog.push({ x: (i * 173) % (VIEW_W + 240) - 120, y: 150 + (i % 5) * 26, w: 150 + (i % 4) * 60, s: 7 + (i % 3) * 4 });
 
+  /* ---------------- horizontal sí o sí ----------------
+     Si la ventana está en vertical (visor que no gira, rotación automática
+     apagada, etc.), el contenedor del juego se rota 90° con CSS y se juega
+     acostando el teléfono. Las dimensiones virtuales se intercambian:
+     ancho virtual = alto real, alto virtual = ancho real. Si la ventana ya
+     está en horizontal, no se rota nada. */
+  var rotatedMode = false;
+  function computeLayout(vw, vh) {
+    var rotated = vh > vw;
+    var W = rotated ? vh : vw, H = rotated ? vw : vh;
+    var sw = Math.min(W, H * 16 / 9), sh = sw * 9 / 16;
+    return { rotated: rotated, viewW: W, viewH: H, screenW: sw, screenH: sh };
+  }
+  function layout() {
+    var vv = window.visualViewport;
+    var vw = vv ? vv.width : window.innerWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    if (!vw || !vh) return;
+    var L = computeLayout(vw, vh);
+    rotatedMode = L.rotated;
+    screenEl.style.width = L.screenW + 'px';
+    screenEl.style.height = L.screenH + 'px';
+    /* --u/--v: 1% del ancho/alto virtual, para que fuentes y controles
+       se midan contra la pantalla del juego y no contra la ventana real */
+    screenEl.style.setProperty('--u', (L.screenW / 100) + 'px');
+    screenEl.style.setProperty('--v', (L.screenH / 100) + 'px');
+    screenEl.classList.toggle('rotated', L.rotated);
+    screenEl.classList.toggle('compact', L.screenW < 760);
+  }
+  function lockLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var q = screen.orientation.lock('landscape');
+        if (q && q.catch) q.catch(function () { /* el respaldo rotado cubre */ });
+      }
+    } catch (e) { /* sin soporte: queda el modo rotado */ }
+  }
+  function goLandscape() {
+    try {
+      if (document.fullscreenElement) {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        if (document.exitFullscreen) document.exitFullscreen();
+      } else {
+        var el = document.documentElement, p = null;
+        if (el.requestFullscreen) {
+          try { p = el.requestFullscreen({ navigationUI: 'hide' }); }
+          catch (e) { p = el.requestFullscreen(); }
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+        if (p && p.then) p.then(lockLandscape).catch(lockLandscape);
+        else lockLandscape();
+      }
+    } catch (e) { /* nunca romper el juego por esto */ }
+    layout();
+    setTimeout(layout, 300); setTimeout(layout, 900);
+  }
+  var fsBtn = $('fsBtn');
+  function renderFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Salir' : '⛶ Horizontal';
+  }
+  fsBtn.addEventListener('click', goLandscape);
+  document.addEventListener('fullscreenchange', function () { renderFsBtn(); layout(); });
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', function () {
+    layout(); setTimeout(layout, 250);
+  });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+  layout(); renderFsBtn();
+
   /* ---------------- entrada: cruceta, A/B, teclado, toque ---------------- */
   var keys = { up: false, down: false, left: false, right: false };
   var playerMoving = false, stepPhase = 0, stepSoundT = 0;
@@ -803,7 +874,19 @@
     if (talking()) { advanceDialog(); return; }
     if (menuOpen || !endingEl.hidden) return;
     var r = canvas.getBoundingClientRect();
-    var vx = (e.clientX - r.left) / r.width * VIEW_W, vy = (e.clientY - r.top) / r.height * VIEW_H;
+    var vx, vy;
+    if (rotatedMode) {
+      /* Contenedor rotado 90°: el rectángulo visible trae ancho/alto
+         intercambiados. El eje X local apunta hacia abajo en pantalla y
+         el eje Y local hacia la izquierda; se deshace la rotación. */
+      var dx = e.clientX - (r.left + r.width / 2);
+      var dy = e.clientY - (r.top + r.height / 2);
+      vx = (dy + r.height / 2) / r.height * VIEW_W;
+      vy = (r.width / 2 - dx) / r.width * VIEW_H;
+    } else {
+      vx = (e.clientX - r.left) / r.width * VIEW_W;
+      vy = (e.clientY - r.top) / r.height * VIEW_H;
+    }
     var cam = camera();
     var wx = vx + cam.x, wy = vy + cam.y;
     var best = null, bestD = 70;
@@ -1133,15 +1216,6 @@
     if (window.confirm('¿Empezar una partida nueva? Se borrará el avance actual.')) newGame();
   });
   $('againBtn').addEventListener('click', newGame);
-  var rotateTip = $('rotateTip');
-  function checkOrientation() {
-    rotateTip.hidden = !(window.innerHeight > window.innerWidth && !rotateTip.dataset.dismissed);
-  }
-  $('rotateClose').addEventListener('click', function () {
-    rotateTip.dataset.dismissed = '1'; rotateTip.hidden = true;
-  });
-  window.addEventListener('resize', checkOrientation);
-
   /* ---------------- bucle principal ---------------- */
   var last = performance.now(), acc = 0, lastRender = 0;
   var fpsFrames = 0, fpsLast = performance.now();
@@ -1170,7 +1244,7 @@
 
   /* ---------------- arranque ---------------- */
   resetNpcs();
-  applyQuality(); renderSound(); updateObjective(); checkOrientation();
+  applyQuality(); renderSound(); updateObjective(); layout();
   if (state.finished) endingEl.hidden = false;
   else if (!flag('intro')) {
     setFlag('intro');
@@ -1200,6 +1274,8 @@
       state.dir = dir || 'down'; resetNpcs(); save();
     },
     isSolidTile: isSolidTile,
+    layoutFor: computeLayout,
+    isRotated: function () { return rotatedMode; },
     tick: function (dt) { update(dt || 1 / 60, performance.now()); },
     invalidateStatic: invalidateStatic
   };

@@ -13,7 +13,10 @@ Eres **Valeria Ríos**, detective. Con ayuda de Tomás (reportero), Doña Carmen
 
 ## Cómo jugar
 
-Juega con el teléfono **acostado (horizontal)**.
+Juega con el teléfono **acostado (horizontal)**. Si tu visor o tu teléfono
+no gira, el juego se rota solo para verse acostado; el botón
+**⛶ Horizontal** intenta además pantalla completa con la orientación
+bloqueada en horizontal.
 
 - **Cruceta** (izquierda) o flechas/WASD: caminar en 4 direcciones.
 - **Botón A** (derecha) o E/Espacio/Enter: hablar e interactuar. Cuando

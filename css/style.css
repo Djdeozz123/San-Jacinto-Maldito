@@ -2,28 +2,28 @@
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
 body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(1200px 600px at 50% -10%,#26336b,#05071a 65%);color:#f3ead2;overflow:hidden}
 button,select{font:inherit}
-#wrap{height:100dvh;display:grid;place-items:center}
-#screen{position:relative;width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);overflow:hidden;background:#0a0f2a;box-shadow:0 24px 80px #000c;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:relative;height:100dvh;display:grid;place-items:center}
+#screen{--u:1vw;--v:1vmin;position:relative;width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);overflow:hidden;background:#0a0f2a;box-shadow:0 24px 80px #000c;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Si el visor/sistema no gira, el juego se rota 90° y se juega acostando el teléfono */
+#screen.rotated{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #hud{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;pointer-events:none}
 #brand{background:#05081ab8;border:1px solid #ffffff2b;border-radius:12px;padding:6px 10px;line-height:1.15}
-#brand strong{display:block;font-size:clamp(12px,2.2vw,18px);letter-spacing:.03em}
-#brand small{opacity:.75;font-size:clamp(9px,1.6vw,12px)}
+#brand strong{display:block;font-size:clamp(12px,calc(var(--u)*2.2),18px);letter-spacing:.03em}
+#brand small{opacity:.75;font-size:clamp(9px,calc(var(--u)*1.6),12px)}
 #objective{margin:0 auto;display:flex;gap:8px;align-items:center;background:#05081ab8;border:1px solid #ffd97755;border-radius:999px;padding:6px 12px;max-width:52%}
 #objective span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#ffd977;white-space:nowrap}
-#objective p{margin:0;font-style:italic;font-size:clamp(11px,2vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#menuBtn{pointer-events:auto;background:#17204ad9;color:#f3ead2;border:1px solid #ffffff3a;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
-#menuBtn:active{background:#ffd977;color:#241b04}
-#mapToast{position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:11;background:#05081ad9;border-left:3px solid #ffd977;border-right:3px solid #ffd977;padding:8px 18px;border-radius:8px;font-style:italic;font-size:clamp(15px,3vw,24px);pointer-events:none}
-#rotateTip{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:30;background:#17204af2;border:1px solid #ffd97788;border-radius:999px;padding:8px 12px;font-size:14px;white-space:nowrap}
-#rotateTip button{background:#ffd977;border:0;border-radius:999px;padding:5px 10px;cursor:pointer;font-weight:bold}
+#objective p{margin:0;font-style:italic;font-size:clamp(11px,calc(var(--u)*2),16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuBtn,#fsBtn{pointer-events:auto;white-space:nowrap;background:#17204ad9;color:#f3ead2;border:1px solid #ffffff3a;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
+#menuBtn:active,#fsBtn:active{background:#ffd977;color:#241b04}
+#mapToast{position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:11;background:#05081ad9;border-left:3px solid #ffd977;border-right:3px solid #ffd977;padding:8px 18px;border-radius:8px;font-style:italic;font-size:clamp(15px,calc(var(--u)*3),24px);pointer-events:none}
 #dialog{position:absolute;left:3.5%;right:3.5%;bottom:3.5%;z-index:20;background:linear-gradient(#fff8e8,#f3e3bc);color:#2a2118;border:4px solid #2c4a8a;border-radius:18px;padding:12px 18px 22px;cursor:pointer;box-shadow:0 14px 36px #000b,inset 0 0 0 2px #fff}
 #dialogName{position:absolute;top:-16px;left:16px;background:#2c4a8a;color:#ffffff;font-weight:bold;letter-spacing:.05em;text-transform:uppercase;font-size:13px;padding:4px 12px;border-radius:999px}
-#dialogText{margin:4px 0 0;font-size:clamp(16px,3.1vw,25px);line-height:1.35;min-height:2.7em}
+#dialogText{margin:4px 0 0;font-size:clamp(16px,calc(var(--u)*3.1),25px);line-height:1.35;min-height:2.7em}
 #dialogNext{position:absolute;right:16px;bottom:6px;font-size:13px;font-weight:bold;color:#7a5a12;animation:pulse 1.1s infinite}
 @keyframes pulse{50%{opacity:.25}}
-#dpad{position:absolute;left:2.5%;bottom:4%;z-index:15;width:clamp(118px,24vmin,168px);height:clamp(118px,24vmin,168px);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;filter:drop-shadow(0 8px 14px #000a)}
-#dpad button{background:#141b3fd9;color:#ffe9a8;border:2px solid #ffffff38;font-size:clamp(16px,3.4vmin,24px);cursor:pointer;padding:0;touch-action:none}
+#dpad{position:absolute;left:2.5%;bottom:4%;z-index:15;width:clamp(118px,calc(var(--v)*24),168px);height:clamp(118px,calc(var(--v)*24),168px);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;filter:drop-shadow(0 8px 14px #000a)}
+#dpad button{background:#141b3fd9;color:#ffe9a8;border:2px solid #ffffff38;font-size:clamp(16px,calc(var(--v)*3.4),24px);cursor:pointer;padding:0;touch-action:none}
 #dpad button:active,#dpad button.held{background:#ffd977;color:#241b04}
 #btnUp{grid-column:2;grid-row:1;border-radius:14px 14px 4px 4px}
 #btnLeft{grid-column:1;grid-row:2;border-radius:14px 4px 4px 14px}
@@ -31,11 +31,11 @@ button,select{font:inherit}
 #btnDown{grid-column:2;grid-row:3;border-radius:4px 4px 14px 14px}
 #abButtons{position:absolute;right:3%;bottom:5%;z-index:15;display:flex;gap:14px;align-items:flex-end}
 #abButtons button{border-radius:50%;border:3px solid #ffffff55;cursor:pointer;font-weight:bold;box-shadow:0 10px 22px #000a;touch-action:none}
-#btnA{width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);background:radial-gradient(circle at 35% 30%,#ff8fa3,#c62f4d 70%);color:#fff;font-size:clamp(24px,5vmin,34px)}
-#btnB{width:clamp(54px,11.5vmin,76px);height:clamp(54px,11.5vmin,76px);background:radial-gradient(circle at 35% 30%,#8fd0ff,#2c5fb8 70%);color:#fff;font-size:clamp(20px,4.2vmin,28px);margin-bottom:26px}
+#btnA{width:clamp(66px,calc(var(--v)*14),92px);height:clamp(66px,calc(var(--v)*14),92px);background:radial-gradient(circle at 35% 30%,#ff8fa3,#c62f4d 70%);color:#fff;font-size:clamp(24px,calc(var(--v)*5),34px)}
+#btnB{width:clamp(54px,calc(var(--v)*11.5),76px);height:clamp(54px,calc(var(--v)*11.5),76px);background:radial-gradient(circle at 35% 30%,#8fd0ff,#2c5fb8 70%);color:#fff;font-size:clamp(20px,calc(var(--v)*4.2),28px);margin-bottom:26px}
 #abButtons button:active{transform:scale(.93);filter:brightness(1.25)}
 #menu{position:absolute;inset:0;z-index:25;display:grid;place-items:center;background:#03040db8;padding:12px}
-#menu[hidden],#ending[hidden],#dialog[hidden],#mapToast[hidden],#rotateTip[hidden]{display:none}
+#menu[hidden],#ending[hidden],#dialog[hidden],#mapToast[hidden]{display:none}
 .menuCard{width:min(640px,96%);max-height:94%;overflow:auto;background:linear-gradient(#fff8e8,#f0dfba);color:#2a2118;border:4px solid #2c4a8a;border-radius:20px;padding:14px 18px;box-shadow:0 26px 70px #000}
 .menuCard header{display:flex;justify-content:space-between;align-items:center}
 .menuCard h2{margin:0}.menuCard h3{margin:12px 0 6px}
@@ -54,13 +54,13 @@ button,select{font:inherit}
 #ending{position:absolute;inset:0;z-index:28;display:grid;place-items:center;background:radial-gradient(circle,#16205acc,#03040df2);padding:18px}
 .endingCard{text-align:center;max-width:620px;background:#0b1130e8;border:1px solid #ffd97766;border-radius:22px;padding:26px;box-shadow:0 30px 80px #000}
 .endingCard .kicker{letter-spacing:.25em;text-transform:uppercase;color:#ffd977}.endingCard h1{margin:.2em 0}
-.endingCard .cliff{font-size:clamp(22px,4vw,34px);font-style:italic;color:#ffe9a8}
+.endingCard .cliff{font-size:clamp(22px,calc(var(--u)*4),34px);font-style:italic;color:#ffe9a8}
 .endingCard button{background:#ffd977;color:#221a05;border:0;border-radius:999px;padding:12px 22px;font-weight:bold;cursor:pointer;min-height:48px}
-@media(orientation:portrait){
-  #screen{width:100vw;height:100dvh}
-  #objective{display:none}
-  #dialog{bottom:24%}
-}
+/* Pantalla virtual chica (celular acostado o rotado): HUD compacto, sin amontonar */
+#screen.compact #brand small{display:none}
+#screen.compact #objective{max-width:40%}
+#screen.compact #objective span{display:none}
+#screen.compact #dialogText{min-height:2em}
 @media(max-height:430px){
   #brand small{display:none}
   #dialogText{min-height:2em}
